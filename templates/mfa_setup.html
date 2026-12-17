@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up two-step verification - LAN Chat</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f5f8;margin:0;padding:24px;color:#1f2937}
+main{max-width:520px;margin:32px auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 3px 18px #0001}
+h1{font-size:24px} .qr{display:block;width:220px;height:220px;margin:18px auto}
+input{box-sizing:border-box;width:100%;padding:12px;font-size:18px;margin:10px 0}
+button{padding:12px 18px;background:#1769aa;color:white;border:0;border-radius:6px;cursor:pointer}
+.notice{background:#fff7df;padding:12px;border-radius:6px}.flash{color:#b42318}
+</style></head>
+<body><main>
+<h1>Set up two-step verification</h1>
+<p>Open Google Authenticator or Microsoft Authenticator, add an account, and scan this QR code.</p>
+<img class="qr" src="{{ qr_data_uri }}" alt="Authenticator setup QR code">
+<p>Account: <strong>{{ account_name }}</strong></p>
+<p>If you cannot scan the QR code, enter this setup key manually in your authenticator:</p>
+<p><code style="word-break:break-all">{{ manual_key }}</code></p>
+<div class="notice">Enter the current 6-digit code from your authenticator app to finish setup. Do not share the code with anyone.</div>
+{% with messages = get_flashed_messages() %}{% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}{% endwith %}
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="code">6-digit authenticator code</label>
+<input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" maxlength="8" required autofocus>
+<button type="submit">Verify and enable MFA</button>
+</form>
+</main></body></html>

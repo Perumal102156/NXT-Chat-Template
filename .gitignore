@@ -1,0 +1,74 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+.env
+.env.*
+!.env.example
+
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+uploads/*
+!uploads/.gitkeep
+
+archive/
+
+chat.db*
+app_backup*.py
+app_before*.py
+mfa_security_backup*.py
+templates/*backup*
+
+
+# NEXCHAT security protection
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+
+# Local configuration and secrets
+secrets/
+config/local/
+settings.local.*
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Backups and customer data
+backups/
+02_BACKUPS/
+04_COMPANY_DEPLOYMENTS/
+customer_data/
+
+
+# Local security checking script
+check_other_env_keys.py
+
+
+
+# Local MFA and security diagnostic scripts
+check_mfa_backups.py
+diagnose_mfa_db.py
+scan_git_keys.py
+scan_old_config_keys.py
+scan_old_keys.py
+test_candidate_key.py
+test_mfa_keys.py
+test_registry_key.py
+
+# Local backups and diagnostic utilities
+*.bak
+check_mfa.py
+inspect_mfa_status.py
+reset_mfa_records.py
+scan_all_lanchat_databases.py
+scan_entire_drive.py
+scan_lanchat_config_history.py

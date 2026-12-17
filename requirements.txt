@@ -1,0 +1,7 @@
+Flask>=2.2,<4
+Flask-SocketIO>=5.3,<6
+Werkzeug>=2.2,<4
+pyotp
+qrcode[pil]
+cryptography
+simple-websocket

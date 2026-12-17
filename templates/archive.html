@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAN Chat - Management Archive</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:24px;background:#f8fafc;color:#172033}
+    a{color:#155eef}.top{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+    .status{padding:10px 14px;border-radius:8px;background:#e8f5e9;margin:12px 0}
+    .bad{background:#ffebee;color:#b42318}.event{background:#fff;border:1px solid #d9e0ea;border-radius:10px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+    .meta{color:#526079;font-size:13px}.message{white-space:pre-wrap;background:#f1f5f9;padding:10px;border-radius:6px;margin:8px 0}
+    input{padding:9px;min-width:260px}button{padding:9px 14px;cursor:pointer}
+    code{font-size:12px;overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+  <div class="top"><h2>Management Chat Archive</h2><a href="{{ url_for('admin') }}">Admin Dashboard</a><a href="{{ url_for('chat') }}">Back to Chat</a></div>
+  <p>Archived events are retained for {{ retention_days }} days. This page is restricted to application administrators.</p>
+  <div class="status {{ 'bad' if not chain_valid else '' }}">Archive integrity check: <strong>{{ 'PASS' if chain_valid else 'FAILED - investigate immediately' }}</strong></div>
+  <form method="get"><input name="q" value="{{ search }}" placeholder="Search employee, event or message"><button type="submit">Search</button></form>
+  <p class="meta">Showing up to 200 events, newest first. Message reads are account read receipts, not proof that a person understood the message.</p>
+  {% for event in events %}
+    <section class="event">
+      <strong>{{ event.event_type|replace('_',' ')|title }}</strong>
+      <div class="meta">{{ event.event_at }} UTC · Actor: {{ event.actor_name }} ({{ event.actor_user_id }}) · Message ID: {{ event.message_id or '—' }} · Conversation: {{ event.conversation_id or '—' }}</div>
+      {% if event.message_data %}
+        <div class="message">{{ event.message_data.message or '[No text content]' }}</div>
+        <div class="meta">Sender: {{ event.message_data.sender_name or event.actor_name }} ({{ event.message_data.sender_user_id or event.actor_user_id }}) · Original time: {{ event.message_data.created_at or '—' }}</div>
+      {% endif %}
+      {% if event.metadata_data %}
+        {% if event.metadata_data.previous_message is defined %}<p><strong>Previous text:</strong> {{ event.metadata_data.previous_message }}</p>{% endif %}
+        {% if event.metadata_data.new_message is defined %}<p><strong>Edited text:</strong> {{ event.metadata_data.new_message }}</p>{% endif %}
+        {% if event.metadata_data.read_count_at_deletion is defined %}<p><strong>Read at deletion:</strong> {{ event.metadata_data.read_count_at_deletion }} of {{ event.metadata_data.recipient_count_at_deletion }} recipients</p>{% endif %}
+        {% if event.metadata_data.read_receipts_at_deletion %}<details><summary>Read receipts at deletion</summary><ul>{% for receipt in event.metadata_data.read_receipts_at_deletion %}<li>{{ receipt.display_name }} ({{ receipt.employee_id }}) — {{ receipt.read_at }}</li>{% endfor %}</ul></details>{% endif %}
+      {% endif %}
+      {% if event.attachment_url %}<p><a href="{{ event.attachment_url }}">Download archived attachment: {{ event.attachment_original_name }}</a></p>{% endif %}
+      {% if event.metadata_data.attachment_sha256 is defined %}<p class="meta">Archived attachment SHA-256: <code>{{ event.metadata_data.attachment_sha256 }}</code></p>{% endif %}
+      <details><summary>Integrity record</summary><div class="meta">Previous hash: <code>{{ event.previous_hash }}</code><br>Event hash: <code>{{ event.event_hash }}</code></div></details>
+    </section>
+  {% else %}<p>No archive events found.</p>{% endfor %}
+</body></html>

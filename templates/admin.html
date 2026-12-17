@@ -1,0 +1,810 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LAN Chat | Enterprise Admin Center</title>
+
+    <style>
+        :root {
+            --bg: #0b1220;
+            --sidebar: #111c30;
+            --panel: #17243a;
+            --panel-light: #1d2c44;
+            --border: #2b3b54;
+            --text: #e5edf8;
+            --muted: #91a2ba;
+            --blue: #3984f6;
+            --green: #22c58b;
+            --red: #f06464;
+            --yellow: #f3b94f;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 250px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 10px 28px;
+        }
+
+        .brand-icon {
+            background: var(--blue);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .brand-name { font-size: 18px; font-weight: 700; }
+        .brand-sub { color: var(--muted); font-size: 10px; letter-spacing: 1.3px; }
+
+        .nav-heading {
+            color: #71839e;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 12px 12px 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 3px 0;
+            border-radius: 8px;
+            color: #b8c6da;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: #233958;
+            color: white;
+        }
+
+        .nav-link.active { border-left: 3px solid var(--blue); }
+
+        .nav-icon { width: 20px; text-align: center; }
+
+        .sidebar-bottom {
+            border-top: 1px solid var(--border);
+            margin-top: 28px;
+            padding-top: 16px;
+        }
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .topbar-title { font-size: 14px; color: var(--muted); }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #2857a2;
+            font-weight: 700;
+        }
+
+        .content {
+            max-width: 1500px;
+            margin: auto;
+            padding: 32px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 650;
+            margin: 0 0 7px;
+        }
+
+        .page-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .section { margin-top: 34px; scroll-margin-top: 20px; }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .section-heading h2 { font-size: 18px; margin: 0; }
+
+        .section-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 5px 0 0;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .card, .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .card { padding: 20px; }
+
+        .card-label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 13px;
+        }
+
+        .card-icon {
+            float: right;
+            font-size: 21px;
+            color: #70a9ff;
+        }
+
+        .panel { padding: 23px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field { display: flex; flex-direction: column; gap: 8px; }
+
+        label {
+            color: #c7d4e6;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            background: #101c2e;
+            color: var(--text);
+            border: 1px solid #354760;
+            border-radius: 7px;
+            padding: 11px 12px;
+            font: inherit;
+            font-size: 13px;
+            min-width: 0;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #3984f6;
+            border-color: var(--blue);
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        button {
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        button:disabled { opacity: .4; cursor: not-allowed; }
+
+        .btn-primary { background: var(--blue); color: white; }
+        .btn-primary:hover { background: #256bd5; }
+
+        .btn-secondary {
+            background: #2b3b54;
+            color: #e5edf8;
+        }
+
+        .btn-danger {
+            background: #512a35;
+            color: #ffaaaa;
+        }
+
+        .btn-small { padding: 8px 10px; font-size: 11px; }
+
+        .notice {
+            padding: 13px 16px;
+            margin-bottom: 12px;
+            background: #1b3455;
+            border: 1px solid #315b91;
+            color: #b8d7ff;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th {
+            background: #1d2c44;
+            color: #9fb1ca;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            padding: 15px 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover { background: #1c2b42; }
+
+        .employee-name { font-weight: 600; }
+        .employee-id { color: var(--muted); font-size: 11px; }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status-active { background: #123c34; color: #55dbad; }
+        .status-disabled { background: #492a34; color: #ff9ba6; }
+        .status-admin { background: #233c66; color: #9bc3ff; }
+        .status-user { background: #29374a; color: #c0cede; }
+
+        .inline-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 170px;
+        }
+
+        .inline-form input { min-width: 110px; }
+
+        .footer {
+            text-align: center;
+            color: #657790;
+            padding: 35px 0 10px;
+            font-size: 11px;
+        }
+
+        @media (max-width: 1100px) {
+            .cards { grid-template-columns: repeat(2, 1fr); }
+            .content { padding: 22px; }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 12px;
+            }
+
+            .brand { padding-bottom: 12px; }
+
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .nav-heading, .sidebar-bottom { display: none; }
+
+            .nav-link { white-space: nowrap; padding: 9px; }
+
+            .main { margin-left: 0; }
+
+            .topbar { padding: 0 16px; height: 60px; }
+
+            .content { padding: 18px 13px; }
+
+            .cards { grid-template-columns: repeat(2, 1fr); }
+
+            .form-grid { grid-template-columns: 1fr; }
+
+            .full-width { grid-column: auto; }
+
+            .page-title { font-size: 21px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">🛡</div>
+        <div>
+            <div class="brand-name">LAN CHAT</div>
+            <div class="brand-sub">ENTERPRISE ADMIN</div>
+        </div>
+    </div>
+
+    <div class="nav-heading">WORKSPACE</div>
+
+    <nav>
+        <a href="#overview" class="nav-link active">
+            <span class="nav-icon">▦</span> Overview
+        </a>
+        <a href="#employees" class="nav-link">
+            <span class="nav-icon">♙</span> Employees
+        </a>
+        <a href="#devices" class="nav-link">
+            <span class="nav-icon">▣</span> Devices
+        </a>
+        <a href="#security" class="nav-link">
+            <span class="nav-icon">◇</span> Security
+        </a>
+        <a href="#mfa" class="nav-link">
+            <span class="nav-icon">⚿</span> MFA
+        </a>
+        <a href="{{ url_for('management_archive') }}" class="nav-link">
+            <span class="nav-icon">▤</span> Message Archive
+        </a>
+    </nav>
+
+    <div class="nav-heading">SYSTEM</div>
+
+    <nav>
+        <a href="#system" class="nav-link">
+            <span class="nav-icon">◉</span> System Health
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="{{ url_for('chat') }}" class="nav-link">
+            <span class="nav-icon">←</span> Back to Chat
+        </a>
+    </div>
+</aside>
+
+<div class="main">
+
+    <header class="topbar">
+        <div class="topbar-title">Administration / Overview</div>
+
+        <div class="admin-profile">
+            <span>Administrator</span>
+            <div class="avatar">A</div>
+        </div>
+    </header>
+
+    <main class="content">
+
+        {% for message in get_flashed_messages() %}
+            <div class="notice">{{ message }}</div>
+        {% endfor %}
+
+        <section id="overview">
+            <h1 class="page-title">Dashboard Overview</h1>
+            <p class="page-description">
+                Manage employees, devices and communication security
+                from one central location.
+            </p>
+
+            {% set active_count = namespace(value=0) %}
+            {% for account in users %}
+                {% if account.active %}
+                    {% set active_count.value = active_count.value + 1 %}
+                {% endif %}
+            {% endfor %}
+
+            <div class="cards">
+                <div class="card">
+                    <span class="card-icon">♙</span>
+                    <div class="card-label">Total Employees</div>
+                    <div class="card-value">{{ users|length }}</div>
+                </div>
+
+                <div class="card">
+                    <span class="card-icon">●</span>
+                    <div class="card-label">Active Accounts</div>
+                    <div class="card-value">{{ active_count.value }}</div>
+                </div>
+
+                <div class="card">
+                    <span class="card-icon">▣</span>
+                    <div class="card-label">Registered Devices</div>
+                    <div class="card-value">--</div>
+                </div>
+
+                <div class="card">
+                    <span class="card-icon">⚿</span>
+                    <div class="card-label">Device Approvals</div>
+                    <div class="card-value">--</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="employees" class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>Employee Management</h2>
+                    <p>Create accounts and manage employee access.</p>
+                </div>
+                <a href="#create-user">
+                    <button type="button" class="btn-primary">
+                        + Add Employee
+                    </button>
+                </a>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Edit Name</th>
+                                <th>Reset Password</th>
+                                <th>Account Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        {% for account in users %}
+                            <tr>
+                                <td>
+                                    <div class="employee-name">
+                                        {{ account.display_name }}
+                                    </div>
+                                    <div class="employee-id">
+                                        {{ account.user_id }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="status
+                                        {{ 'status-admin' if account.role == 'admin' else 'status-user' }}">
+                                        {{ account.role|upper }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="status
+                                        {{ 'status-active' if account.active else 'status-disabled' }}">
+                                        {{ 'ACTIVE' if account.active else 'DISABLED' }}
+                                    </span>
+                                </td>
+
+                                <td>{{ account.created_at }}</td>
+
+                                <td>
+                                    <form method="post" class="inline-form">
+                                        <input type="hidden" name="csrf_token"
+                                               value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action"
+                                               value="update_user">
+                                        <input type="hidden" name="target_id"
+                                               value="{{ account.id }}">
+
+                                        <input type="text" name="display_name"
+                                               value="{{ account.display_name }}"
+                                               maxlength="100" required>
+
+                                        <button class="btn-secondary btn-small"
+                                                type="submit">Save</button>
+                                    </form>
+                                </td>
+
+                                <td>
+                                    <form method="post" class="inline-form">
+                                        <input type="hidden" name="csrf_token"
+                                               value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action"
+                                               value="reset_password">
+                                        <input type="hidden" name="target_id"
+                                               value="{{ account.id }}">
+
+                                        <input type="password"
+                                               name="new_password"
+                                               placeholder="New password"
+                                               minlength="6"
+                                               autocomplete="new-password"
+                                               required>
+
+                                        <button class="btn-secondary btn-small"
+                                                type="submit">Reset</button>
+                                    </form>
+                                </td>
+
+                                <td>
+                                    <form method="post">
+                                        <input type="hidden" name="csrf_token"
+                                               value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action"
+                                               value="toggle">
+                                        <input type="hidden" name="target_id"
+                                               value="{{ account.id }}">
+
+                                        <button type="submit"
+                                            class="btn-small
+                                            {{ 'btn-danger' if account.active else 'btn-primary' }}"
+                                            {% if account.id == session.get('uid') %}
+                                                disabled
+                                            {% endif %}>
+                                            {{ 'Disable' if account.active else 'Enable' }}
+                                        </button>
+                                    </form>
+                                                                      {% if account.role == 'user' and account.active %}
+                                    <form method="post"
+                                          onsubmit="return confirm('Remove this employee account? Existing chats and messages will be preserved.');">
+                                        <input type="hidden" name="csrf_token"
+                                               value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action"
+                                               value="remove_user">
+                                        <input type="hidden" name="target_id"
+                                               value="{{ account.id }}">
+
+                                        <button type="submit"
+                                                class="btn-small btn-danger">
+                                            Remove Account
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7">No employee accounts found.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="create-user" class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>Create Employee Account</h2>
+                    <p>Add a new employee to LAN Chat.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <form method="post">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="create">
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label>User ID</label>
+                            <input name="user_id" maxlength="50"
+                                   placeholder="Example: EMP006" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Employee Name</label>
+                            <input name="display_name" maxlength="100"
+                                   placeholder="Enter employee name" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Temporary Password</label>
+                            <input type="password" name="password"
+                                   minlength="12" autocomplete="new-password"
+                                   placeholder="Minimum 12 characters" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Account Role</label>
+                            <select name="role">
+                                <option value="user">Employee / User</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+
+                        <div class="full-width">
+                            <button type="submit" class="btn-primary">
+                                + Create Account
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="devices" class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>Device Management</h2>
+                    <p>Device registration and approval controls will be connected in the next implementation stage.</p>
+                </div>
+            </div>
+            <div class="panel">
+                <p style="color:var(--muted);font-size:13px;">
+                    Device approval functionality is not connected yet.
+                    Your existing device records remain unchanged.
+                </p>
+            </div>
+        </section>
+
+        <section id="security" class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>Security Center</h2>
+                    <p>Centralized security policy management.</p>
+                </div>
+            </div>
+            <div class="panel">
+                <p>Security policy management will be connected in a later stage.</p>
+            </div>
+        </section>
+
+        
+<section id="mfa" class="section">
+    <div class="section-heading">
+        <div>
+            <h2>MFA Management</h2>
+            <p>Multi-factor authentication status for all employees.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>User ID</th>
+                        <th>MFA Status</th>
+                        <th>Authentication Method</th>
+                        <th>Recovery Codes Left</th>
+                        <th>Last Verified</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in mfa_users %}
+                    <tr>
+                        <td class="employee-name">
+                            {{ user.display_name }}
+                        </td>
+
+                        <td>{{ user.user_id }}</td>
+
+                        <td>
+                            {% if user.enabled %}
+                                <span class="status status-active">
+                                    ENABLED
+                                </span>
+                            {% else %}
+                                <span class="status status-disabled">
+                                    NOT ENROLLED
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ user.method }}</td>
+
+                        <td>{{ user.recovery_codes_remaining }}</td>
+
+                        <td>{{ user.last_verified_at or 'Never' }}</td>
+                                                <td>
+                            {% if user.enabled and user.id != session.get('uid') %}
+                            <form method="post"
+                                  onsubmit="return confirm('Reset MFA for this employee? They must scan a new QR code to register again.');">
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token() }}">
+                                <input type="hidden" name="action"
+                                       value="reset_mfa">
+                                <input type="hidden" name="target_id"
+                                       value="{{ user.id }}">
+
+                                <button type="submit"
+                                        class="btn-small btn-danger">
+                                    Reset MFA
+                                </button>
+                            </form>
+                            {% else %}
+                                <span class="employee-id">Not Available</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7">No employee records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+        <section id="system" class="section">
+            <div class="section-heading">
+                <div>
+                    <h2>System Health</h2>
+                    <p>Application monitoring and infrastructure status.</p>
+                </div>
+            </div>
+            <div class="panel">
+                <p>System health monitoring will be connected in a later stage.</p>
+            </div>
+        </section>
+
+        <footer class="footer">
+            LAN Chat Enterprise Administration · Secure Communication Platform
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

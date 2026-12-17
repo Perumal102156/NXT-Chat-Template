@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAN Chat</title>
+  <style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1749a8;
+    --navy: #14243b;
+    --background: #f3f6fb;
+    --surface: #ffffff;
+    --border: #e5eaf2;
+    --text: #192b45;
+    --muted: #75839a;
+    --green: #16a36a;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background: var(--background);
+}
+
+.app {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    height: 100vh;
+    min-height: 560px;
+    padding: 12px;
+    gap: 12px;
+}
+
+/* LEFT SIDEBAR */
+
+.sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(25, 43, 69, .04);
+}
+
+.brand {
+    padding: 23px 19px 18px;
+    background: linear-gradient(135deg, #142b4c, #204b80);
+    color: white;
+    border-bottom: 0;
+}
+
+.brand h2 {
+    font-size: 23px;
+    font-weight: 750;
+    margin: 0 0 9px;
+    letter-spacing: -.5px;
+}
+
+.brand .muted {
+    color: #d2e2f8;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.sidebar-search {
+    padding: 15px 13px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+#contactSearch {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    outline: none;
+    background: #f5f7fb;
+    border-radius: 10px;
+    font-size: 13px;
+    transition: .2s;
+}
+
+#contactSearch:focus {
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 3px #2563eb15;
+}
+
+.section-title {
+    padding: 15px 13px 8px;
+    color: #8793a5;
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+}
+
+.sidebar-lists {
+    overflow-y: auto;
+    padding: 0 8px 12px;
+    flex: 1;
+    min-height: 0;
+}
+
+.chat-list {
+    padding: 0;
+}
+
+.chat-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    padding: 12px;
+    margin: 3px 0;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    transition: .2s;
+}
+
+.chat-link:hover {
+    background: #f2f6fc;
+}
+
+.chat-link.active {
+    background: #eaf2ff;
+    border-color: #d9e7ff;
+}
+
+.chat-name {
+    display: block;
+    font-weight: 650;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #243b59;
+}
+
+.chat-preview {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.presence {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #a5afbd;
+    margin-right: 7px;
+}
+
+.presence.online {
+    background: var(--green);
+    box-shadow: 0 0 0 3px #16a36a19;
+}
+
+.online-label {
+    color: var(--green);
+    font-weight: 650;
+}
+
+.contacts {
+    border-top: 1px solid var(--border);
+}
+
+.group-create {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border);
+    background: #fbfcfe;
+}
+
+.group-create summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.group-form {
+    padding-top: 12px;
+    display: grid;
+    gap: 9px;
+}
+
+.group-form input[type=text] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.group-member-list {
+    max-height: 150px;
+    overflow-y: auto;
+    display: grid;
+    gap: 7px;
+    font-size: 12px;
+}
+
+.group-member-list label {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.group-submit {
+    background: var(--primary);
+    color: white;
+    border: 0;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 15px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    background: #fbfcfe;
+}
+
+.sidebar-bottom a {
+    display: inline-block;
+    margin-right: 12px;
+    color: var(--primary);
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.sidebar-bottom button {
+    padding: 8px 13px;
+    color: #b42318;
+    background: #fff4f2;
+    border: 1px solid #fecdca;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* MAIN CHAT AREA */
+
+.main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(25, 43, 69, .04);
+}
+
+.header {
+    padding: 19px 25px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.header h2 {
+    margin: 0 0 5px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #193451;
+}
+
+#connection {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 650;
+}
+
+#messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 28px;
+    background:
+        radial-gradient(#dce5f0 0.7px, transparent 0.7px);
+    background-size: 22px 22px;
+    background-color: #f7f9fc;
+}
+
+.chat-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 15px 0;
+    overflow-wrap: anywhere;
+}
+
+.chat-content {
+    flex: 1;
+    min-width: 0;
+    max-width: 850px;
+    background: white;
+    border: 1px solid #e7edf5;
+    border-radius: 4px 14px 14px 14px;
+    padding: 13px 16px;
+    box-shadow: 0 3px 10px rgba(25, 43, 69, .04);
+    line-height: 1.6;
+}
+
+.chat-content strong {
+    color: #2057a0;
+    font-size: 12px;
+    display: inline-block;
+    margin-bottom: 4px;
+}
+
+.chat-text {
+    white-space: pre-wrap;
+    font-size: 14px;
+    color: #293b52;
+}
+
+.edited {
+    color: #98a2b3;
+    font-size: 10px;
+    margin-left: 6px;
+}
+
+.message-status {
+    display: inline-block;
+    margin-left: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -3px;
+    color: #98a2b3;
+    vertical-align: middle;
+}
+
+.message-status.seen {
+    color: #12b76a;
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.actions button,
+.delete-options button {
+    padding: 6px 9px;
+    font-size: 11px;
+    color: #52647b;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+}
+
+.actions button:hover,
+.delete-options button:hover {
+    background: #edf4ff;
+    color: var(--primary);
+}
+
+.delete-options {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.attachment {
+    display: block;
+    margin-top: 10px;
+}
+
+.attachment img {
+    display: block;
+    max-width: min(420px, 100%);
+    max-height: 320px;
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 8px 0;
+    cursor: zoom-in;
+    background: white;
+}
+
+.attachment a {
+    color: var(--primary);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.file-meta {
+    color: var(--muted);
+    font-size: 11px;
+    margin-left: 6px;
+}
+
+/* MESSAGE COMPOSER */
+
+#messageForm {
+    padding: 17px 22px;
+    background: white;
+    border-top: 1px solid var(--border);
+}
+
+.composer {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+#message {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 17px;
+    border: 1px solid #dce4ef;
+    border-radius: 12px;
+    background: #f8fafd;
+    font-size: 14px;
+    outline: none;
+    transition: .2s;
+}
+
+#message:focus {
+    background: white;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #2563eb15;
+}
+
+#file {
+    max-width: 225px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+}
+
+.send {
+    background: linear-gradient(110deg, #2879ed, #174eae);
+    border: 0;
+    color: white;
+    padding: 13px 23px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.send:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px #2563eb40;
+}
+
+#messageForm .file-meta {
+    display: block;
+    margin: 8px 0 0 3px;
+}
+
+.notice {
+    padding: 11px 15px;
+    background: #fff8e6;
+    border: 1px solid #f5df9c;
+    color: #805b10;
+    margin: 10px 18px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.edit-input {
+    width: min(500px, 90%);
+    padding: 9px;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+}
+
+/* IMAGE VIEWER */
+
+.image-viewer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(7, 18, 36, .96);
+    align-items: center;
+    justify-content: center;
+}
+
+.image-viewer.open {
+    display: flex;
+}
+
+.viewer-toolbar {
+    position: absolute;
+    top: 17px;
+    right: 20px;
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+}
+
+.viewer-toolbar button {
+    min-width: 44px;
+    padding: 11px;
+    font-size: 15px;
+    color: white;
+    background: #263d5e;
+    border: 1px solid #506783;
+    border-radius: 9px;
+}
+
+.viewer-image-wrap {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 70px 24px 24px;
+}
+
+#viewerImage {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    transition: transform .12s ease;
+}
+
+/* SCROLLBARS */
+
+.sidebar-lists::-webkit-scrollbar,
+#messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar-lists::-webkit-scrollbar-thumb,
+#messages::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 760px) {
+    .app {
+        grid-template-columns: 118px minmax(0, 1fr);
+        padding: 5px;
+        gap: 5px;
+    }
+
+    .brand {
+        padding: 13px 9px;
+    }
+
+    .brand h2 {
+        font-size: 16px;
+    }
+
+    .brand .muted,
+    .chat-preview,
+    .sidebar-bottom .logout-label {
+        display: none;
+    }
+
+    .sidebar-search {
+        padding: 8px 6px;
+    }
+
+    #contactSearch {
+        padding: 9px 7px;
+        font-size: 11px;
+    }
+
+    .section-title {
+        padding: 8px 7px 5px;
+        font-size: 9px;
+    }
+
+    .chat-link {
+        padding: 10px 7px;
+        font-size: 12px;
+    }
+
+    .header {
+        padding: 12px;
+    }
+
+    #messages {
+        padding: 10px;
+    }
+
+    .chat-content {
+        padding: 10px;
+    }
+
+    #messageForm {
+        padding: 10px;
+    }
+
+    .composer {
+        flex-wrap: wrap;
+    }
+
+    #message {
+        flex-basis: 100%;
+    }
+
+    #file {
+        max-width: 65%;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>LAN Chat</h2>
+      <div class="muted">Signed in as <strong>{{ user.display_name }}</strong></div>
+      <div class="muted">{{ user.user_id }}</div>
+    </div>
+    <div class="sidebar-search">
+      <input id="contactSearch" type="search" placeholder="Search chats or contacts..." aria-label="Search chats and contacts by name, ID, or role">
+    </div>
+    <details class="group-create">
+      <summary>＋ Create a group</summary>
+      <form class="group-form" method="post" action="{{ url_for('create_group') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="group_name" maxlength="80" placeholder="Group name" required>
+        <div class="muted">Select group members:</div>
+        <div class="group-member-list">
+          {% for contact in contacts %}
+            <label><input type="checkbox" name="member_ids" value="{{ contact.id }}"> {{ contact.display_name }} ({{ contact.user_id }})</label>
+          {% endfor %}
+        </div>
+        <button class="group-submit" type="submit">Create group</button>
+      </form>
+    </details>
+    <div class="sidebar-lists">
+      <div class="section-title">Chats</div>
+      <nav class="chat-list" id="conversationList" aria-label="Conversations">
+        {% for convo in conversations %}
+          <a class="chat-link conversation-link {% if convo.id == selected_conversation_id %}active{% endif %}"
+             data-search="{{ (convo.name ~ ' ' ~ convo.last_message)|lower }}"
+             href="{{ url_for('chat', conversation_id=convo.id) }}">
+            <span class="chat-name">{% if convo.type == 'group' %}👥 {% else %}💬 {% endif %}{{ convo.name }}</span>
+            <span class="chat-preview">{{ convo.last_message }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+      <div class="contacts">
+        <div class="section-title">Contacts</div>
+        <nav class="chat-list" id="contactList" aria-label="Contacts">
+          {% for contact in contacts %}
+            <a class="chat-link contact-link" data-user-id="{{ contact.id }}" data-search="{{ (contact.display_name ~ ' ' ~ contact.user_id ~ ' ' ~ contact.role)|lower }}" href="{{ url_for('chat', with_user=contact.id) }}">
+              <span class="chat-name"><span class="presence" aria-hidden="true"></span>{{ contact.display_name }}</span>
+              <span class="chat-preview">{{ contact.user_id }}{% if contact.role == 'admin' %} · Admin{% endif %} <span class="status-label">Offline</span></span>
+            </a>
+          {% endfor %}
+        </nav>
+      </div>
+    </div>
+    <div class="sidebar-bottom">
+      {% if user.role == 'admin' %}<a href="{{ url_for('admin') }}">Admin Dashboard</a>{% endif %}
+      <form method="post" action="{{ url_for('logout') }}" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit"><span class="logout-label">Log </span>out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="header">
+      <div><h2>{{ selected_name }}</h2><div class="muted">{% if selected_conversation.conversation_type == 'group' %}Shared group conversation{% else %}Private conversation{% endif %}</div></div>
+      <div id="connection">Connecting...</div>
+    </header>
+    {% with notices = get_flashed_messages() %}
+      {% for notice in notices %}<div class="notice">{{ notice }}</div>{% endfor %}
+    {% endwith %}
+    <div id="messages" aria-live="polite"></div>
+    <form id="messageForm" method="post" action="{{ url_for('upload_attachment') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="conversation_id" value="{{ selected_conversation_id }}">
+      <div class="composer">
+        <input id="message" name="message" maxlength="2000" placeholder="Message {{ selected_name }}..." autocomplete="off">
+        <input id="file" type="file" name="file" aria-label="Attach an image or file (maximum 30 MB)">
+        <button class="send" type="submit">Send</button>
+      </div>
+      <div class="file-meta">Images and files up to 30 MB per file.</div>
+    </form>
+  </main>
+</div>
+<div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <div class="viewer-toolbar">
+    <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+    <button type="button" id="zoomReset" aria-label="Reset zoom">100%</button>
+    <button type="button" id="zoomIn" aria-label="Zoom in">＋</button>
+    <button type="button" id="closeViewer" aria-label="Close image viewer">✕</button>
+  </div>
+  <div class="viewer-image-wrap" id="viewerImageWrap"><img id="viewerImage" alt=""></div>
+</div>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+  const socket = io();
+  const messages = document.getElementById("messages");
+  const messageInput = document.getElementById("message");
+  const currentUid = {{ user.id|tojson }};
+  const isAdmin = {{ (user.role == 'admin')|tojson }};
+  const conversationId = {{ selected_conversation_id|tojson }};
+  const recipientIds = {{ recipient_ids|tojson }};
+  const rendered = new Map();
+  const onlineIds = new Set();
+  const imageViewer = document.getElementById("imageViewer");
+  const viewerImage = document.getElementById("viewerImage");
+  let zoomLevel = 1;
+  function updateZoom() {
+    viewerImage.style.transform = `scale(${zoomLevel})`;
+    document.getElementById("zoomReset").textContent = `${Math.round(zoomLevel * 100)}%`;
+  }
+  function openImageViewer(src, alt) {
+    zoomLevel = 1; viewerImage.src = src; viewerImage.alt = alt || "Chat image";
+    updateZoom(); imageViewer.classList.add("open");
+  }
+  function closeImageViewer() {
+    imageViewer.classList.remove("open"); viewerImage.removeAttribute("src");
+  }
+  document.getElementById("zoomIn").addEventListener("click", () => { zoomLevel = Math.min(zoomLevel + .25, 4); updateZoom(); });
+  document.getElementById("zoomOut").addEventListener("click", () => { zoomLevel = Math.max(zoomLevel - .25, .25); updateZoom(); });
+  document.getElementById("zoomReset").addEventListener("click", () => { zoomLevel = 1; updateZoom(); });
+  document.getElementById("closeViewer").addEventListener("click", closeImageViewer);
+  imageViewer.addEventListener("click", event => { if (event.target === imageViewer || event.target.id === "viewerImageWrap") closeImageViewer(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && imageViewer.classList.contains("open")) closeImageViewer(); });
+  document.getElementById("viewerImageWrap").addEventListener("wheel", event => {
+    if (!imageViewer.classList.contains("open")) return;
+    event.preventDefault(); zoomLevel = Math.max(.25, Math.min(4, zoomLevel + (event.deltaY < 0 ? .15 : -.15))); updateZoom();
+  }, {passive:false});
+  socket.on("presence_update", data => {
+    onlineIds.clear(); (data.online_ids || []).forEach(id => onlineIds.add(Number(id)));
+    document.querySelectorAll(".contact-link").forEach(link => {
+      const isOnline = onlineIds.has(Number(link.dataset.userId));
+      const dot = link.querySelector(".presence"); const label = link.querySelector(".status-label");
+      if (dot) dot.classList.toggle("online", isOnline);
+      if (label) { label.textContent = isOnline ? "Online" : "Offline"; label.classList.toggle("online-label", isOnline); }
+    });
+    const list = document.getElementById("contactList");
+    [...list.querySelectorAll(".contact-link")].sort((a,b) => {
+      const aOn = onlineIds.has(Number(a.dataset.userId)), bOn = onlineIds.has(Number(b.dataset.userId));
+      if (aOn !== bOn) return aOn ? -1 : 1;
+      return a.querySelector(".chat-name").textContent.localeCompare(b.querySelector(".chat-name").textContent);
+    }).forEach(link => list.appendChild(link));
+    updateAllMessageStatuses();
+  });
+  document.getElementById("contactSearch").addEventListener("input", event => {
+    const query = event.target.value.trim().toLowerCase();
+    document.querySelectorAll(".contact-link, .conversation-link").forEach(link => {
+      link.hidden = !link.dataset.search.includes(query);
+    });
+    document.querySelectorAll(".sidebar-lists .section-title").forEach(title => {
+      const list = title.nextElementSibling;
+      if (!list) return;
+      const visibleItems = [...list.querySelectorAll(".chat-link")].some(link => !link.hidden);
+      title.hidden = query.length > 0 && !visibleItems;
+    });
+  });
+  socket.on("connect", () => {
+    document.getElementById("connection").textContent = "Connected";
+    socket.emit("join_conversation", {conversation_id: conversationId});
+  });
+  socket.on("disconnect", () => document.getElementById("connection").textContent = "Disconnected");
+  function canManage(data) { return isAdmin || data.sender_uid === currentUid; }
+  function formatSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  function updateMessageStatus(line) {
+    if (!line || line.dataset.senderUid !== String(currentUid)) return;
+    const status = line.querySelector(".message-status");
+    const data = line._messageData || {};
+    if (!status) return;
+
+    const allSeen = !!data.all_recipients_seen;
+    const someoneRead = Number(data.read_count || 0) > 0;
+    const someoneOnline = recipientIds.some(id => onlineIds.has(Number(id)));
+
+    if (allSeen) {
+      status.textContent = "✓✓";
+      status.classList.add("seen");
+      status.title = "Seen by all recipients";
+    } else if (someoneRead || someoneOnline) {
+      status.textContent = "✓✓";
+      status.classList.remove("seen");
+      status.title = someoneRead ? "Seen by some recipients" : "Recipient online";
+    } else {
+      status.textContent = "✓";
+      status.classList.remove("seen");
+      status.title = "Sent";
+    }
+  }
+  function updateAllMessageStatuses() {
+    rendered.forEach(line => updateMessageStatus(line));
+  }
+  function addMessage(data) {
+    if (Number(data.conversation_id) !== Number(conversationId) || rendered.has(data.id)) return;
+    const line = document.createElement("div"); line.className = "chat-line"; line.dataset.messageId = data.id; line.dataset.senderUid = String(data.sender_uid); line._messageData = data;
+    const content = document.createElement("div"); content.className = "chat-content";
+    const sender = document.createElement("strong"); sender.textContent = `${data.user} (${data.user_id}): `;
+    const body = document.createElement("span"); body.className = "chat-text"; body.textContent = data.message || "";
+    content.append(sender, body);
+    const edited = document.createElement("span"); edited.className = "edited"; edited.textContent = data.edited ? "(edited)" : ""; content.appendChild(edited);
+    if (data.sender_uid === currentUid) {
+      const status = document.createElement("span");
+      status.className = "message-status";
+      status.setAttribute("aria-label", "Message status");
+      content.appendChild(status);
+    }
+    if (data.attachment_url && data.attachment_name) {
+      const attachment = document.createElement("div"); attachment.className = "attachment";
+      if (data.attachment_is_image) { const img = document.createElement("img"); img.src = data.attachment_url; img.alt = data.attachment_name; img.loading = "lazy"; img.addEventListener("click", () => openImageViewer(data.attachment_url, data.attachment_name)); attachment.appendChild(img); }
+      const link = document.createElement("a"); link.href = data.attachment_url; link.textContent = data.attachment_name; link.setAttribute("download", data.attachment_name); attachment.appendChild(link);
+      if (Number.isFinite(data.attachment_size)) { const size = document.createElement("span"); size.className = "file-meta"; size.textContent = `(${formatSize(data.attachment_size)})`; attachment.appendChild(size); }
+      content.appendChild(attachment);
+    }
+    line.appendChild(content);
+    {
+      const actions = document.createElement("div"); actions.className = "actions";
+      if (canManage(data)) {
+        const editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.textContent = "Edit"; editBtn.addEventListener("click", () => startEdit(data.id, body, edited));
+        actions.appendChild(editBtn);
+      }
+      const deleteBtn = document.createElement("button"); deleteBtn.type = "button"; deleteBtn.textContent = "Delete";
+      deleteBtn.addEventListener("click", () => {
+        const existing = line.querySelector(".delete-options");
+        if (existing) { existing.remove(); return; }
+        const options = document.createElement("div"); options.className = "delete-options";
+        const deleteMe = document.createElement("button"); deleteMe.type = "button"; deleteMe.textContent = "Delete for me";
+        deleteMe.addEventListener("click", () => { socket.emit("delete_message", {id: data.id, mode: "me"}); options.remove(); });
+        options.appendChild(deleteMe);
+        if (data.sender_uid === currentUid && !data.all_recipients_seen) {
+          const deleteEveryone = document.createElement("button"); deleteEveryone.type = "button"; deleteEveryone.textContent = "Delete for everyone";
+          deleteEveryone.addEventListener("click", () => {
+            if (confirm("Delete this message for everyone? This cannot be undone.")) socket.emit("delete_message", {id: data.id, mode: "everyone"});
+            options.remove();
+          });
+          options.appendChild(deleteEveryone);
+        }
+        actions.appendChild(options);
+      });
+      actions.appendChild(deleteBtn); line.appendChild(actions);
+    }
+    messages.appendChild(line); rendered.set(data.id, line); updateMessageStatus(line); messages.scrollTop = messages.scrollHeight;
+    if (data.sender_uid !== currentUid) socket.emit("mark_message_read", {id: data.id});
+  }
+  function startEdit(id, body, editedLabel) {
+    const input = document.createElement("input"); input.className = "edit-input"; input.maxLength = 2000; input.value = body.textContent;
+    const save = document.createElement("button"); save.type = "button"; save.textContent = "Save";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+    body.replaceWith(input); input.after(save, cancel); input.focus();
+    const finish = () => { input.replaceWith(body); save.remove(); cancel.remove(); };
+    save.addEventListener("click", () => { const value = input.value.trim(); if (!value) { alert("Message cannot be empty."); return; } socket.emit("edit_message", {id, message: value}); finish(); });
+    cancel.addEventListener("click", finish);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") save.click(); if (e.key === "Escape") cancel.click(); });
+  }
+  document.getElementById("messageForm").addEventListener("submit", event => {
+    const selectedFile = document.getElementById("file").files[0];
+    const message = messageInput.value.trim();
+    if (selectedFile) { if (selectedFile.size > 30 * 1024 * 1024) { event.preventDefault(); alert("Maximum file size is 30 MB."); } return; }
+    event.preventDefault(); if (!message) { alert("Type a message or choose a file to attach."); return; }
+    socket.emit("send_message", {message, conversation_id: conversationId}); messageInput.value = ""; messageInput.focus();
+  });
+  socket.on("chat_history", items => { messages.replaceChildren(); rendered.clear(); items.forEach(addMessage); });
+  socket.on("receive_message", addMessage);
+  socket.on("message_edited", data => { const line = rendered.get(data.id); if (!line) return; const body = line.querySelector(".chat-text"); if (body) body.textContent = data.message; const edited = line.querySelector(".edited"); if (edited) edited.textContent = "(edited)"; });
+  socket.on("message_hidden", data => { const line = rendered.get(data.id); if (line) line.remove(); rendered.delete(data.id); });
+  socket.on("message_deleted_everyone", data => { const line = rendered.get(data.id); if (line) line.remove(); rendered.delete(data.id); });
+  socket.on("message_read", data => {
+    const line = rendered.get(data.id); if (!line) return;
+    const messageData = line._messageData;
+    if (messageData && data.reader_uid !== currentUid) {
+      messageData.read_by_others = true;
+      messageData.all_recipients_seen = !!data.all_recipients_seen;
+      messageData.read_count = data.read_count;
+      messageData.recipient_count = data.recipient_count;
+      updateMessageStatus(line);
+    }
+    const opts = line.querySelector(".delete-options"); if (opts && line.dataset.senderUid === String(currentUid) && data.all_recipients_seen) {
+      const everyoneBtn = [...opts.querySelectorAll("button")].find(btn => btn.textContent === "Delete for everyone"); if (everyoneBtn) everyoneBtn.remove();
+    }
+  });
+  socket.on("conversation_read", data => {
+    if (Number(data.conversation_id) !== Number(conversationId) || data.reader_uid === currentUid) return;
+    rendered.forEach(line => {
+      if (line.dataset.senderUid === String(currentUid)) {
+        // Per-message message_read events carry the accurate all-recipients-seen state.
+      }
+    });
+  });
+  socket.on("delete_for_everyone_unavailable", data => { alert(data.message); const line = rendered.get(data.id); if (!line) return; const btn = [...line.querySelectorAll("button")].find(b => b.textContent === "Delete for everyone"); if (btn) btn.remove(); });
+  socket.on("chat_error", data => alert(data.message));
+</script>
+</body>
+</html>

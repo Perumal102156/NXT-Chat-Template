@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save recovery codes - LAN Chat</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f5f8;margin:0;padding:24px;color:#1f2937}
+main{max-width:520px;margin:32px auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 3px 18px #0001}
+.codes{font-family:monospace;font-size:18px;line-height:1.8;background:#f3f5f8;padding:16px;list-style:none}
+button{padding:12px 18px;background:#1769aa;color:white;border:0;border-radius:6px;cursor:pointer}
+.notice{background:#fff7df;padding:12px;border-radius:6px}
+</style></head><body><main>
+<h1>Save your recovery codes</h1>
+<p class="notice"><strong>Important:</strong> These codes are shown only once. Store them somewhere safe, separate from your device. Each code can be used once if you cannot access your authenticator.</p>
+<ul class="codes">{% for code in recovery_codes %}<li>{{ code }}</li>{% endfor %}</ul>
+<form method="post" action="{{ url_for('mfa_finish') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button type="submit">I have saved my recovery codes — continue to chat</button>
+</form>
+</main></body></html>

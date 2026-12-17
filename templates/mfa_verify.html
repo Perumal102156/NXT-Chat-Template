@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify sign-in - NEXCHAT </title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f5f8;margin:0;padding:24px;color:#1f2937}
+main{max-width:440px;margin:50px auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 3px 18px #0001}
+input{box-sizing:border-box;width:100%;padding:12px;font-size:18px;margin:12px 0}
+button{padding:12px 18px;background:#1769aa;color:white;border:0;border-radius:6px;cursor:pointer}
+.flash{color:#b42318}
+</style></head><body><main>
+<h1>Two-step verification</h1><p>Enter the 6-digit code from your authenticator app, or one unused recovery code.</p>
+<p>Account: <strong>{{ account_name }}</strong></p>
+{% with messages = get_flashed_messages() %}{% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}{% endwith %}
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="code">Authenticator or recovery code</label>
+<input id="code" name="code" autocomplete="one-time-code" required autofocus>
+<button type="submit">Verify and sign in</button>
+</form>
+</main></body></html>
